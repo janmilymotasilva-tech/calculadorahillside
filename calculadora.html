@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA de Revenda</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #e0f2fe; /* Azul claro */
+            color: #1e3a8a; /* Azul escuro */
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.75);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            background-color: #1e3a8a; /* Azul escuro */
+            color: #facc15; /* Amarelo */
+            font-weight: bold;
+            border-radius: 9999px;
+            padding: 0.75rem 2rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn {
+            background-color: #ffffff;
+            color: #1e3a8a;
+            font-weight: bold;
+            border-radius: 9999px;
+            padding: 0.5rem 1.5rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: #1e3a8a;
+            color: #facc15;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        input, select {
+            border-radius: 9999px;
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto flex flex-col min-h-screen">
+        <header class="text-center mb-8">
+            <div class="mb-4">
+                <img src="logo.png" alt="Logo da sua empresa" class="mx-auto" width="300px">
+            </div>
+            
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Calculadora Hillside</h1>
+            <nav class="flex flex-wrap justify-center space-x-2 md:space-x-4">
+                <button id="tab-calculadora" class="tab-btn active mb-2 md:mb-0">Calculadora</button>
+                <button id="tab-produtos" class="tab-btn mb-2 md:mb-0">Meus Produtos</button>
+                <button id="tab-orcamento" class="tab-btn mb-2 md:mb-0">Orçamento</button>
+                <button id="tab-relatorios" class="tab-btn mb-2 md:mb-0">Relatórios</button>
+            </nav>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center">
+            
+            <div id="content-calculadora" class="tab-content w-full md:w-3/4 lg:w-2/3 card p-6 md:p-8 space-y-4">
+                <h2 class="text-2xl font-bold mb-4">Calculadora de Precificação</h2>
+                <div class="flex flex-col space-y-3">
+                    <input type="text" id="calc-nome-produto" placeholder="Nome do Produto" class="w-full">
+                    <input type="number" id="calc-pecas" placeholder="Quantidade Total de Peças" class="w-full">
+                    <input type="number" id="calc-custo" placeholder="Custo Total do Lote (R$)" class="w-full">
+                    <input type="number" id="calc-frete" placeholder="Valor do Frete (R$)" class="w-full">
+                    <input type="number" id="calc-despesas" placeholder="Outras Despesas (R$)" class="w-full">
+                    <input type="number" id="calc-margem" placeholder="Margem de Lucro (%)" class="w-full">
+                </div>
+                <button id="btn-calcular" class="btn w-full mt-4">Calcular</button>
+                <div id="calculadora-resultados" class="p-4 mt-4 card">
+                    <h3 class="text-xl font-bold">Resultados:</h3>
+                    <p id="res-custo-peca">Custo por Peça: R$ 0.00</p>
+                    <p id="res-preco-venda">Preço de Venda: R$ 0.00</p>
+                    <p id="res-lucro-peca">Lucro por Peça: R$ 0.00</p>
+                    <p id="res-lucro-total">Lucro Total do Lote: R$ 0.00</p>
+                    <button id="btn-salvar-produto" class="btn w-full mt-4" style="display: none;">Salvar Produto</button>
+                </div>
+            </div>
+
+            <div id="content-produtos" class="tab-content w-full md:w-3/4 lg:w-2/3 hidden p-6 space-y-4">
+                <h2 class="text-2xl font-bold mb-4">Meus Produtos</h2>
+                <div id="lista-produtos" class="space-y-4">
+                    </div>
+            </div>
+            
+            <div id="content-orcamento" class="tab-content w-full md:w-3/4 lg:w-2/3 hidden p-6 md:p-8 space-y-4">
+                <h2 class="text-2xl font-bold mb-4">Gerador de Orçamento</h2>
+                <div class="card p-4 space-y-4">
+                    <h3 class="font-bold">Dados do Cliente</h3>
+                    <input type="text" id="orcamento-nome-cliente" placeholder="Nome do Cliente" class="w-full">
+                    <input type="tel" id="orcamento-telefone-cliente" placeholder="Telefone do Cliente (DDD + Número)" class="w-full">
+                </div>
+                <div class="card p-4 space-y-4">
+                    <h3 class="font-bold">Produtos</h3>
+                    <div class="flex flex-col space-y-2">
+                        <select id="orcamento-select-produtos" class="w-full"></select>
+                        <input type="number" id="orcamento-quantidade-produto" placeholder="Quantidade" class="w-full" min="1" value="1">
+                        <button id="btn-adicionar-produto" class="btn w-full">Adicionar Produto</button>
+                    </div>
+                </div>
+                <div class="card p-4 space-y-4">
+                    <h3 class="font-bold">Itens do Orçamento</h3>
+                    <div id="orcamento-lista-selecionados" class="space-y-2"></div>
+                    <input type="number" id="orcamento-desconto" placeholder="Desconto (%)" class="w-full">
+                </div>
+                <div class="card p-4 flex justify-between items-center">
+                    <span class="font-bold text-lg">Total do Orçamento:</span>
+                    <span id="orcamento-total" class="font-bold text-lg">R$ 0.00</span>
+                </div>
+                <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4 mt-4">
+                    <button id="btn-gerar-whatsapp" class="btn w-full">Gerar WhatsApp</button>
+                    <button id="btn-exportar-csv" class="btn w-full">Exportar CSV</button>
+                </div>
+            </div>
+
+            <div id="content-relatorios" class="tab-content w-full md:w-3/4 lg:w-2/3 hidden p-6 space-y-4">
+                <h2 class="text-2xl font-bold mb-4">Relatórios de Desempenho</h2>
+                <div id="dashboard-relatorios" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+    if (!isLoggedIn) {
+        window.location.href = 'index.html';
+    }
+        // Registra o Service Worker para funcionalidades PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js').then(reg => {
+                    console.log('Service Worker registrado com sucesso:', reg);
+                }).catch(err => {
+                    console.log('Falha no registro do Service Worker:', err);
+                });
+            });
+        }
+        
+        // --- Variáveis e Seletores do DOM ---
+        const tabs = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.tab-content');
+
+        const calcForm = document.getElementById('content-calculadora');
+        const calcNomeProduto = document.getElementById('calc-nome-produto');
+        const calcPecas = document.getElementById('calc-pecas');
+        const calcCusto = document.getElementById('calc-custo');
+        const calcFrete = document.getElementById('calc-frete');
+        const calcDespesas = document.getElementById('calc-despesas');
+        const calcMargem = document.getElementById('calc-margem');
+        const btnCalcular = document.getElementById('btn-calcular');
+        const btnSalvarProduto = document.getElementById('btn-salvar-produto');
+        const calculadoraResultados = document.getElementById('calculadora-resultados');
+
+        const listaProdutosContainer = document.getElementById('lista-produtos');
+        const orcamentoSelect = document.getElementById('orcamento-select-produtos');
+        const orcamentoQuantidadeInput = document.getElementById('orcamento-quantidade-produto');
+        const orcamentoListaSelecionados = document.getElementById('orcamento-lista-selecionados');
+        const orcamentoNomeCliente = document.getElementById('orcamento-nome-cliente');
+        const orcamentoTelefoneCliente = document.getElementById('orcamento-telefone-cliente');
+        const orcamentoDesconto = document.getElementById('orcamento-desconto');
+        const orcamentoTotalEl = document.getElementById('orcamento-total');
+        const btnAdicionarProduto = document.getElementById('btn-adicionar-produto');
+        const btnGerarWhatsApp = document.getElementById('btn-gerar-whatsapp');
+        const btnExportarCSV = document.getElementById('btn-exportar-csv');
+        const dashboardRelatorios = document.getElementById('dashboard-relatorios');
+
+        let produtos = [];
+        let orcamentoSelecionados = [];
+
+        // --- Funções de Navegação ---
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.add('hidden'));
+
+                tab.classList.add('active');
+
+                const contentId = `content-${tab.id.split('-')[1]}`;
+                document.getElementById(contentId).classList.remove('hidden');
+
+                if (contentId === 'content-produtos') {
+                    renderizarProdutos();
+                } else if (contentId === 'content-orcamento') {
+                    renderizarSelectProdutos();
+                    renderizarProdutosOrcamento();
+                    atualizarTotalOrcamento();
+                } else if (contentId === 'content-relatorios') {
+                    renderizarRelatorios();
+                }
+            });
+        });
+
+        // --- Funções da Calculadora ---
+        btnCalcular.addEventListener('click', () => {
+            const pecas = parseFloat(calcPecas.value);
+            const custoLote = parseFloat(calcCusto.value);
+            const frete = parseFloat(calcFrete.value);
+            const despesas = parseFloat(calcDespesas.value);
+            const margem = parseFloat(calcMargem.value);
+
+            if (isNaN(pecas) || isNaN(custoLote) || isNaN(frete) || isNaN(despesas) || isNaN(margem) ||
+                pecas <= 0 || custoLote < 0 || frete < 0 || despesas < 0 || margem < 0) {
+                alert('Por favor, preencha todos os campos com valores válidos e positivos.');
+                return;
+            }
+
+            const custoTotal = custoLote + frete + despesas;
+            const custoPeca = custoTotal / pecas;
+            const precoVenda = custoPeca / (1 - (margem / 100));
+            const lucroPeca = precoVenda - custoPeca;
+            const lucroTotal = lucroPeca * pecas;
+
+            document.getElementById('res-custo-peca').textContent = `Custo por Peça: R$ ${custoPeca.toFixed(2)}`;
+            document.getElementById('res-preco-venda').textContent = `Preço de Venda: R$ ${precoVenda.toFixed(2)}`;
+            document.getElementById('res-lucro-peca').textContent = `Lucro por Peça: R$ ${lucroPeca.toFixed(2)}`;
+            document.getElementById('res-lucro-total').textContent = `Lucro Total do Lote: R$ ${lucroTotal.toFixed(2)}`;
+            
+            btnSalvarProduto.style.display = 'block';
+            calculadoraResultados.dataset.nomeProduto = calcNomeProduto.value || "Produto Sem Nome";
+            calculadoraResultados.dataset.pecas = pecas;
+            calculadoraResultados.dataset.custoTotal = custoTotal;
+            calculadoraResultados.dataset.receitaPotencial = precoVenda * pecas;
+            calculadoraResultados.dataset.lucroPotencial = lucroTotal;
+        });
+
+        // --- Funções de Produtos (localStorage) ---
+        function carregarProdutos() {
+            const produtosSalvos = localStorage.getItem('produtos_revenda');
+            if (produtosSalvos) {
+                produtos = JSON.parse(produtosSalvos);
+            }
+        }
+
+        function salvarProdutos() {
+            localStorage.setItem('produtos_revenda', JSON.stringify(produtos));
+        }
+
+        btnSalvarProduto.addEventListener('click', () => {
+            const novoProduto = {
+                id: Date.now(),
+                nome: calculadoraResultados.dataset.nomeProduto,
+                pecas: parseFloat(calculadoraResultados.dataset.pecas),
+                custoTotal: parseFloat(calculadoraResultados.dataset.custoTotal),
+                precoVenda: parseFloat(document.getElementById('res-preco-venda').textContent.split('R$ ')[1]),
+                lucroTotal: parseFloat(calculadoraResultados.dataset.lucroPotencial),
+                receitaPotencial: parseFloat(calculadoraResultados.dataset.receitaPotencial)
+            };
+            produtos.push(novoProduto);
+            salvarProdutos();
+            alert('Produto salvo com sucesso!');
+            btnSalvarProduto.style.display = 'none';
+        });
+
+        function renderizarProdutos() {
+            listaProdutosContainer.innerHTML = '';
+            if (produtos.length === 0) {
+                listaProdutosContainer.innerHTML = '<p class="text-center text-gray-500">Nenhum produto salvo.</p>';
+                return;
+            }
+
+            produtos.forEach(produto => {
+                const card = document.createElement('div');
+                card.className = 'card p-4 flex flex-col sm:flex-row justify-between items-center space-y-2 sm:space-y-0';
+                card.innerHTML = `
+                    <div>
+                        <p class="font-bold text-lg">${produto.nome}</p>
+                        <p>Preço de Venda: R$ ${produto.precoVenda.toFixed(2)}</p>
+                        <p>Lucro Total: R$ ${produto.lucroTotal.toFixed(2)}</p>
+                        <p>Quantidade: ${produto.pecas}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editarProduto(${produto.id})" class="text-blue-500 hover:text-blue-700">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="excluirProduto(${produto.id})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+                listaProdutosContainer.appendChild(card);
+            });
+        }
+
+        function editarProduto(id) {
+            const produto = produtos.find(p => p.id === id);
+            if (!produto) return;
+            
+            const novoNome = prompt('Editar nome do produto:', produto.nome);
+            if (novoNome !== null) {
+                produto.nome = novoNome;
+                salvarProdutos();
+                renderizarProdutos();
+            }
+        }
+
+        function excluirProduto(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                produtos = produtos.filter(p => p.id !== id);
+                salvarProdutos();
+                renderizarProdutos();
+            }
+        }
+
+        // --- Funções de Orçamento ---
+        btnAdicionarProduto.addEventListener('click', () => {
+            const id = orcamentoSelect.value;
+            const quantidade = parseInt(orcamentoQuantidadeInput.value);
+
+            if (!id || quantidade <= 0) {
+                alert('Por favor, selecione um produto e insira uma quantidade válida.');
+                return;
+            }
+
+            const produtoExistente = orcamentoSelecionados.find(p => p.id == id);
+            if (produtoExistente) {
+                produtoExistente.quantidade += quantidade;
+            } else {
+                const produtoOriginal = produtos.find(p => p.id == id);
+                orcamentoSelecionados.push({
+                    ...produtoOriginal,
+                    quantidade: quantidade
+                });
+            }
+
+            renderizarProdutosOrcamento();
+            atualizarTotalOrcamento();
+        });
+
+        function renderizarSelectProdutos() {
+            orcamentoSelect.innerHTML = '<option value="">Selecione um produto...</option>';
+            produtos.forEach(produto => {
+                const option = document.createElement('option');
+                option.value = produto.id;
+                option.textContent = `${produto.nome} (R$ ${produto.precoVenda.toFixed(2)})`;
+                orcamentoSelect.appendChild(option);
+            });
+        }
+        
+        function renderizarProdutosOrcamento() {
+            orcamentoListaSelecionados.innerHTML = '';
+            orcamentoSelecionados.forEach(item => {
+                const subtotal = item.precoVenda * item.quantidade;
+                const produtoEl = document.createElement('div');
+                produtoEl.className = 'flex justify-between items-center';
+                produtoEl.innerHTML = `
+                    <span>${item.nome} (x${item.quantidade})</span>
+                    <span>R$ ${subtotal.toFixed(2)}</span>
+                    <button onclick="removerProdutoOrcamento(${item.id})" class="text-red-500 hover:text-red-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                orcamentoListaSelecionados.appendChild(produtoEl);
+            });
+        }
+
+        function removerProdutoOrcamento(id) {
+            orcamentoSelecionados = orcamentoSelecionados.filter(p => p.id !== id);
+            renderizarProdutosOrcamento();
+            atualizarTotalOrcamento();
+        }
+
+        function atualizarTotalOrcamento() {
+            const subtotal = orcamentoSelecionados.reduce((acc, p) => acc + (p.precoVenda * p.quantidade), 0);
+            const desconto = parseFloat(orcamentoDesconto.value) || 0;
+            const total = subtotal - (subtotal * (desconto / 100));
+            orcamentoTotalEl.textContent = `R$ ${total.toFixed(2)}`;
+        }
+        
+        orcamentoDesconto.addEventListener('input', atualizarTotalOrcamento);
+
+        btnGerarWhatsApp.addEventListener('click', () => {
+            if (orcamentoSelecionados.length === 0) {
+                alert('Adicione pelo menos um produto ao orçamento.');
+                return;
+            }
+
+            const nomeCliente = orcamentoNomeCliente.value || 'Cliente';
+            const telefoneCliente = orcamentoTelefoneCliente.value;
+            const total = orcamentoTotalEl.textContent;
+
+            let mensagem = `*ORÇAMENTO HILLSIDE*\n\n`;
+            mensagem += `*Cliente:* ${nomeCliente}\n\n`;
+            mensagem += `*Itens do Orçamento:*\n`;
+            orcamentoSelecionados.forEach(p => {
+                const subtotal = p.precoVenda * p.quantidade;
+                mensagem += `- ${p.nome} (x${p.quantidade}): R$ ${p.precoVenda.toFixed(2)} (Subtotal: R$ ${subtotal.toFixed(2)})\n`;
+            });
+            mensagem += `\n*Total:* ${total}\n`;
+            mensagem += `\nPara mais informações, entre em contato conosco.`;
+
+            const whatsappUrl = `https://wa.me/${telefoneCliente}?text=${encodeURIComponent(mensagem)}`;
+            window.open(whatsappUrl, '_blank');
+        });
+
+        btnExportarCSV.addEventListener('click', () => {
+            if (orcamentoSelecionados.length === 0) {
+                alert('Adicione pelo menos um produto para exportar.');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Nome do Produto,Quantidade,Preço Unitário,Subtotal\n";
+
+            orcamentoSelecionados.forEach(p => {
+                const subtotal = p.precoVenda * p.quantidade;
+                csvContent += `${p.nome},${p.quantidade},${p.precoVenda.toFixed(2)},${subtotal.toFixed(2)}\n`;
+            });
+
+            const link = document.createElement("a");
+            link.setAttribute("href", encodeURI(csvContent));
+            link.setAttribute("download", "orcamento.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // --- Funções de Relatórios ---
+        function renderizarRelatorios() {
+            dashboardRelatorios.innerHTML = '';
+            
+            const totalProdutos = produtos.length;
+            const totalUnidades = produtos.reduce((acc, p) => acc + p.pecas, 0);
+            const custoTotal = produtos.reduce((acc, p) => acc + p.custoTotal, 0);
+            const receitaPotencialTotal = produtos.reduce((acc, p) => acc + p.receitaPotencial, 0);
+            const lucroPotencialTotal = produtos.reduce((acc, p) => acc + p.lucroTotal, 0);
+
+            const metricas = [
+                { titulo: 'Total de Produtos Salvos', valor: totalProdutos },
+                { titulo: 'Total de Unidades', valor: totalUnidades },
+                { titulo: 'Custo Total', valor: `R$ ${custoTotal.toFixed(2)}` },
+                { titulo: 'Receita Potencial Total', valor: `R$ ${receitaPotencialTotal.toFixed(2)}` },
+                { titulo: 'Lucro Potencial Total', valor: `R$ ${lucroPotencialTotal.toFixed(2)}` }
+            ];
+
+            metricas.forEach(metrica => {
+                const card = document.createElement('div');
+                card.className = 'card p-4 text-center';
+                card.innerHTML = `
+                    <h4 class="font-bold text-lg">${metrica.titulo}</h4>
+                    <p class="text-2xl mt-2">${metrica.valor}</p>
+                `;
+                dashboardRelatorios.appendChild(card);
+            });
+        }
+
+        // --- Inicialização ---
+        carregarProdutos();
+        renderizarProdutos(); // Renderiza a lista inicial
+    </script>
+</body>
+</html>

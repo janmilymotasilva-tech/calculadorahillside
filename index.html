@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA de Revenda - Login</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #e0f2fe; /* Azul claro */
+            color: #1e3a8a; /* Azul escuro */
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.75);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            background-color: #1e3a8a; /* Azul escuro */
+            color: #facc15; /* Amarelo */
+            font-weight: bold;
+            border-radius: 9999px;
+            padding: 0.75rem 2rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        input {
+            border-radius: 9999px;
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+    <div class="card p-6 md:p-8 w-full max-w-sm text-center">
+        <div class="mb-4">
+            <img src="logo.png" alt="Logo da sua empresa" class="mx-auto" width="200px">
+        </div>
+        <h1 class="text-3xl font-bold mb-4">Login de Usuários</h1>
+        <form id="login-form" class="space-y-4">
+            <input type="text" id="username" placeholder="Usuário" class="w-full">
+            <input type="password" id="password" placeholder="Senha" class="w-full">
+            <button type="submit" class="btn w-full">Entrar</button>
+        </form>
+    </div>
+
+    <script>
+        // Registra o Service Worker para funcionalidades PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js').then(reg => {
+                    console.log('Service Worker registrado com sucesso:', reg);
+                }).catch(err => {
+                    console.log('Falha no registro do Service Worker:', err);
+                });
+            });
+        }
+        
+        const loginForm = document.getElementById('login-form');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Simulação de verificação de login.
+            if (username === 'admin' && password === 'admin123') {
+                localStorage.setItem('userRole', 'admin');
+                window.location.href = 'admin.html';
+            } else {
+                const users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    localStorage.setItem('userRole', 'common');
+                    localStorage.setItem('isLoggedIn', 'true');
+                    window.location.href = 'calculadora.html';
+                } else {
+                    alert('Usuário ou senha inválidos.');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

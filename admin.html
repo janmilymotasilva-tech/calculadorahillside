@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA de Revenda - Admin</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #e0f2fe; /* Azul claro */
+            color: #1e3a8a; /* Azul escuro */
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.75);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            background-color: #1e3a8a; /* Azul escuro */
+            color: #facc15; /* Amarelo */
+            font-weight: bold;
+            border-radius: 9999px;
+            padding: 0.75rem 2rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+        
+        input {
+            border-radius: 9999px;
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto flex flex-col min-h-screen">
+        <header class="text-center mb-8">
+            <div class="mb-4">
+                <img src="logo.png" alt="Logo da sua empresa" class="mx-auto" width="300px">
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Painel de Administração</h1>
+            <button id="logout-btn" class="tab-btn">Sair</button>
+        </header>
+
+        <main class="flex-grow flex flex-col items-center">
+            <div class="card p-6 md:p-8 w-full md:w-3/4 lg:w-2/3 space-y-4">
+                <h2 class="text-2xl font-bold mb-4">Cadastrar Novo Usuário Comum</h2>
+                <form id="register-form" class="space-y-4">
+                    <input type="text" id="new-username" placeholder="Nome de Usuário" class="w-full">
+                    <input type="password" id="new-password" placeholder="Senha" class="w-full">
+                    <button type="submit" class="btn w-full">Cadastrar</button>
+                </form>
+                <div id="status-message" class="mt-4 text-center"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Verificação de acesso
+        const userRole = localStorage.getItem('userRole');
+        if (userRole !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        const registerForm = document.getElementById('register-form');
+        const statusMessage = document.getElementById('status-message');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('new-username').value;
+            const password = document.getElementById('new-password').value;
+
+            if (username && password) {
+                let users = JSON.parse(localStorage.getItem('registeredUsers')) || [];
+                users.push({ username, password });
+                localStorage.setItem('registeredUsers', JSON.stringify(users));
+                
+                statusMessage.textContent = 'Usuário ' + username + ' cadastrado com sucesso!';
+                statusMessage.style.color = '#1e3a8a';
+                document.getElementById('new-username').value = '';
+                document.getElementById('new-password').value = '';
+            } else {
+                statusMessage.textContent = 'Por favor, preencha todos os campos.';
+                statusMessage.style.color = '#ef4444';
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
